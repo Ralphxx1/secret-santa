@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Santa 2026</title>
+<meta name="description" content="Scopri a chi fare il regalo quest'anno">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f2a22;
+    --bg-2: #143529;
+    --card: #fbf6ec;
+    --ink: #1d1a16;
+    --muted: #6e665b;
+    --red: #c2362f;
+    --red-dark: #9c2722;
+    --gold: #d9a441;
+    --line: #e6dccb;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Figtree", system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #1f4a3a 0%, transparent 60%),
+      var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 18px 28px;
+    overflow-x: hidden;
+  }
+  .snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .snow i {
+    position: absolute; top: -10px; width: 6px; height: 6px; border-radius: 50%;
+    background: rgba(255,255,255,.55);
+    animation: fall linear infinite;
+  }
+  @keyframes fall { to { transform: translate3d(var(--drift), 105vh, 0); } }
+
+  header { text-align: center; color: #f4ecdc; z-index: 1; margin-bottom: 28px; }
+  .year { color: var(--gold); }
+  h1 {
+    font-family: "Young Serif", Georgia, serif; font-weight: 400;
+    font-size: clamp(38px, 8vw, 64px); line-height: 1.02; margin: 10px 0 12px;
+  }
+  header p { margin: 0; color: #c9d6cf; font-size: 16px; }
+
+  main {
+    z-index: 1; width: 100%; max-width: 460px;
+    background: var(--card); border-radius: 22px;
+    padding: 28px 24px;
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,.5);
+    position: relative;
+  }
+  main::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px;
+    border-radius: 22px 22px 0 0;
+    background: repeating-linear-gradient(135deg, var(--red) 0 14px, #fff 14px 28px);
+    opacity: .9;
+  }
+  .step { display: none; }
+  .step.active { display: block; animation: in .35s ease; }
+  @keyframes in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  h2 { font-family: "Young Serif", Georgia, serif; font-size: 24px; margin: 6px 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; font-size: 15px; }
+
+  .names { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .name-btn {
+    font: inherit; font-weight: 600; font-size: 16px;
+    padding: 14px 12px; border-radius: 14px;
+    border: 1.5px solid var(--line); background: #fff; color: var(--ink);
+    cursor: pointer; transition: transform .12s, border-color .12s, background .12s;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .name-btn:hover:not(:disabled) { border-color: var(--red); transform: translateY(-1px); }
+  .name-btn:disabled { cursor: not-allowed; color: #a89f92; background: #f3ede2; }
+  .name-btn small { font-weight: 500; font-size: 11px; color: #a89f92; }
+
+  .primary {
+    font: inherit; font-weight: 600; font-size: 17px;
+    width: 100%; padding: 16px; border-radius: 14px; border: 0;
+    background: var(--red); color: #fff; cursor: pointer;
+    box-shadow: 0 8px 18px -8px rgba(194,54,47,.7);
+    transition: background .15s, transform .12s;
+  }
+  .primary:hover { background: var(--red-dark); }
+  .primary:active { transform: scale(.98); }
+  .ghost {
+    font: inherit; font-size: 14px; background: none; border: 0; color: var(--muted);
+    cursor: pointer; padding: 10px; margin-top: 8px; width: 100%;
+  }
+  .ghost:hover { color: var(--ink); }
+
+  .gift {
+    font-size: 84px; text-align: center; margin: 6px 0 14px; user-select: none;
+    display: block;
+  }
+  .gift.shake { animation: shake .5s ease-in-out infinite; }
+  @keyframes shake {
+    0%,100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); }
+  }
+  .reveal-box {
+    text-align: center; padding: 22px 12px 18px; border-radius: 16px;
+    background: #fff; border: 1.5px dashed var(--gold); margin-bottom: 18px;
+  }
+  .reveal-box .label { color: var(--muted); font-size: 14px; }
+  .reveal-box .who {
+    font-family: "Young Serif", Georgia, serif; font-weight: 700;
+    font-size: clamp(36px, 10vw, 52px); color: var(--red); margin-top: 4px;
+    min-height: 1.2em;
+  }
+  .note { font-size: 13px; color: var(--muted); text-align: center; margin: 0 0 14px; }
+
+  footer { z-index: 1; margin-top: 22px; text-align: center; color: #8fa79c; font-size: 13px; }
+  footer button {
+    font: inherit; background: none; border: 0; color: #8fa79c; text-decoration: underline;
+    cursor: pointer;
+  }
+  footer button:hover { color: #f4ecdc; }
+
+  .modal-back {
+    position: fixed; inset: 0; background: rgba(8,20,16,.7); z-index: 10;
+    display: none; align-items: center; justify-content: center; padding: 18px;
+  }
+  .modal-back.open { display: flex; }
+  .modal {
+    background: var(--card); border-radius: 18px; padding: 24px; max-width: 420px; width: 100%;
+  }
+  .modal h3 { font-family: "Young Serif", Georgia, serif; margin: 0 0 8px; font-size: 22px; }
+  .modal p { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 0 0 16px; }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; }
+  .secondary {
+    font: inherit; font-weight: 600; padding: 14px; border-radius: 12px;
+    border: 1.5px solid var(--line); background: #fff; cursor: pointer;
+  }
+  .link-box {
+    display: flex; gap: 8px; margin-bottom: 14px;
+  }
+  .link-box input {
+    flex: 1; font: inherit; font-size: 13px; padding: 10px; border-radius: 10px;
+    border: 1.5px solid var(--line); background: #fff; min-width: 0;
+  }
+  .link-box button {
+    font: inherit; font-weight: 600; font-size: 13px; padding: 0 14px; border-radius: 10px;
+    border: 0; background: var(--ink); color: #fff; cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .snow { display: none; }
+    .gift.shake { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+
+<header>
+  <h1>Secret Santa <span class="year">2026</span></h1>
+  <p>Scopri a chi fare il regalo quest'anno 🎄</p>
+</header>
+
+<main>
+  <!-- Step 1: chi sei -->
+  <section class="step active" id="step-who">
+    <h2>Chi sei?</h2>
+    <p class="sub">Tocca il tuo nome. Assicurati che nessuno stia sbirciando!</p>
+    <div class="names" id="names"></div>
+  </section>
+
+  <!-- Step 2: scopri -->
+  <section class="step" id="step-draw">
+    <span class="gift" id="gift">🎁</span>
+    <h2 style="text-align:center" id="hello">Ciao!</h2>
+    <p class="sub" style="text-align:center">Premi il pulsante per scoprire a chi farai il regalo.</p>
+    <button class="primary" id="drawBtn">Scopri a chi fare il regalo</button>
+    <button class="ghost" id="backBtn">← Non sono io, torna indietro</button>
+  </section>
+
+  <!-- Step 3: risultato -->
+  <section class="step" id="step-result">
+    <span class="gift">🎉</span>
+    <div class="reveal-box">
+      <div class="label">Quest'anno fai il regalo a</div>
+      <div class="who" id="who"></div>
+    </div>
+    <p class="note">Memorizzalo e non dirlo a nessuno 🤫</p>
+    <button class="primary" id="doneBtn">Fatto, nascondi</button>
+  </section>
+</main>
+
+<footer>
+  Qualcosa è andato storto? <button id="resetOpen">Rifai l'estrazione</button>
+</footer>
+
+<!-- Modale reset -->
+<div class="modal-back" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+  <div class="modal" id="resetConfirm">
+    <h3 id="resetTitle">Rifare l'estrazione?</h3>
+    <p>Verrà generata un'estrazione completamente nuova e quella attuale non sarà più valida.
+       Dovrai mandare a tutti il nuovo link.</p>
+    <div class="row">
+      <button class="secondary" id="resetCancel">Annulla</button>
+      <button class="primary" id="resetGo">Sì, rifai</button>
+    </div>
+  </div>
+  <div class="modal" id="resetDone" style="display:none">
+    <h3>Nuova estrazione pronta ✨</h3>
+    <p>Manda questo link a tutti i partecipanti. Il vecchio link mostra l'estrazione precedente.</p>
+    <div class="link-box">
+      <input id="newLink" readonly>
+      <button id="copyLink">Copia</button>
+    </div>
+    <button class="primary" id="resetClose">Ok</button>
+  </div>
+</div>
+
+<script>
+  // ===== Configurazione =====
+  const NAMES = ["Raffaele", "Gina", "Sara", "Clelia", "Paolo", "Eleonora"];
+  const DEFAULT_SEED = "natale-2026";
+
+  // ===== Estrazione deterministica =====
+  // Dal "codice" (seed) si ottiene sempre la stessa estrazione, su qualunque dispositivo.
+  // Algoritmo di Sattolo: un unico ciclo -> nessuno pesca se stesso e ogni nome esce una sola volta.
+  function hashString(str) {
+    let h = 1779033703 ^ str.length;
+    for (let i = 0; i < str.length; i++) {
+      h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+      h = (h << 13) | (h >>> 19);
+    }
+    return h >>> 0;
+  }
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function buildAssignment(names, seed) {
+    const rand = mulberry32(hashString(seed));
+    const order = names.slice();
+    // mescola l'ordine di partenza
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    // Sattolo: permutazione ciclica
+    const perm = order.slice();
+    for (let i = perm.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * i);
+      [perm[i], perm[j]] = [perm[j], perm[i]];
+    }
+    const map = {};
+    order.forEach((giver, idx) => { map[giver] = perm[idx]; });
+    return map;
+  }
+
+  // ===== Stato =====
+  function getSeed() {
+    const m = location.hash.match(/k=([\w-]+)/);
+    return m ? m[1] : DEFAULT_SEED;
+  }
+  let seed = getSeed();
+  let assignment = buildAssignment(NAMES, seed);
+  const storeKey = () => "secretsanta:" + seed;
+  const loadRevealed = () => { try { return JSON.parse(localStorage.getItem(storeKey())) || []; } catch { return []; } };
+  const saveRevealed = (arr) => { try { localStorage.setItem(storeKey(), JSON.stringify(arr)); } catch {} };
+
+  let current = null;
+
+  // ===== UI =====
+  const $ = (id) => document.getElementById(id);
+  function show(stepId) {
+    document.querySelectorAll(".step").forEach(s => s.classList.toggle("active", s.id === stepId));
+  }
+  function renderNames() {
+    const revealed = loadRevealed();
+    const box = $("names");
+    box.innerHTML = "";
+    NAMES.forEach(name => {
+      const b = document.createElement("button");
+      b.className = "name-btn";
+      const done = revealed.includes(name);
+      b.disabled = done;
+      b.innerHTML = `<span>${name}</span>${done ? "<small>già scoperto</small>" : ""}`;
+      b.addEventListener("click", () => {
+        current = name;
+        $("hello").textContent = `Ciao ${name}!`;
+        $("gift").classList.remove("shake");
+        $("drawBtn").disabled = false;
+        show("step-draw");
+      });
+      box.appendChild(b);
+    });
+  }
+
+  $("backBtn").addEventListener("click", () => { current = null; show("step-who"); });
+
+  $("drawBtn").addEventListener("click", () => {
+    if (!current) return;
+    const target = assignment[current];
+    const btn = $("drawBtn");
+    btn.disabled = true;
+    $("gift").classList.add("shake");
+    // piccola suspense con nomi che scorrono
+    const others = NAMES.filter(n => n !== current);
+    let ticks = 0;
+    const who = $("who");
+    setTimeout(() => {
+      show("step-result");
+      const iv = setInterval(() => {
+        who.textContent = others[ticks % others.length];
+        ticks++;
+        if (ticks > 16) {
+          clearInterval(iv);
+          who.textContent = target;
+          confetti();
+        }
+      }, 70);
+    }, 1100);
+    const revealed = loadRevealed();
+    if (!revealed.includes(current)) { revealed.push(current); saveRevealed(revealed); }
+  });
+
+  $("doneBtn").addEventListener("click", () => {
+    current = null;
+    $("who").textContent = "";
+    renderNames();
+    show("step-who");
+  });
+
+  // ===== Reset =====
+  function openModal() {
+    $("resetConfirm").style.display = "";
+    $("resetDone").style.display = "none";
+    $("resetModal").classList.add("open");
+  }
+  function closeModal() { $("resetModal").classList.remove("open"); }
+  $("resetOpen").addEventListener("click", openModal);
+  $("resetCancel").addEventListener("click", closeModal);
+  $("resetClose").addEventListener("click", closeModal);
+  $("resetModal").addEventListener("click", (e) => { if (e.target.id === "resetModal") closeModal(); });
+
+  $("resetGo").addEventListener("click", () => {
+    try { localStorage.removeItem(storeKey()); } catch {}
+    const newSeed = Math.random().toString(36).slice(2, 10);
+    history.replaceState(null, "", location.pathname + location.search + "#k=" + newSeed);
+    seed = newSeed;
+    assignment = buildAssignment(NAMES, seed);
+    current = null;
+    renderNames();
+    show("step-who");
+    $("newLink").value = location.href;
+    $("resetConfirm").style.display = "none";
+    $("resetDone").style.display = "";
+  });
+  $("copyLink").addEventListener("click", async () => {
+    const input = $("newLink");
+    try { await navigator.clipboard.writeText(input.value); }
+    catch { input.select(); document.execCommand("copy"); }
+    $("copyLink").textContent = "Copiato!";
+    setTimeout(() => $("copyLink").textContent = "Copia", 1500);
+  });
+
+  window.addEventListener("hashchange", () => {
+    seed = getSeed();
+    assignment = buildAssignment(NAMES, seed);
+    renderNames();
+    show("step-who");
+  });
+
+  // ===== Effetti =====
+  function makeSnow() {
+    const s = $("snow");
+    for (let i = 0; i < 40; i++) {
+      const f = document.createElement("i");
+      const size = 2 + Math.random() * 5;
+      f.style.left = Math.random() * 100 + "vw";
+      f.style.width = f.style.height = size + "px";
+      f.style.opacity = .3 + Math.random() * .6;
+      f.style.setProperty("--drift", (Math.random() * 80 - 40) + "px");
+      f.style.animationDuration = 8 + Math.random() * 10 + "s";
+      f.style.animationDelay = -Math.random() * 18 + "s";
+      s.appendChild(f);
+    }
+  }
+  function confetti() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const colors = ["#c2362f", "#d9a441", "#2f7d5b", "#ffffff"];
+    for (let i = 0; i < 70; i++) {
+      const c = document.createElement("div");
+      const x = window.innerWidth / 2, y = window.innerHeight / 2.4;
+      Object.assign(c.style, {
+        position: "fixed", left: x + "px", top: y + "px", width: "8px", height: "12px",
+        background: colors[i % colors.length], zIndex: 20, borderRadius: "2px", pointerEvents: "none"
+      });
+      document.body.appendChild(c);
+      const ang = Math.random() * Math.PI * 2, dist = 120 + Math.random() * 220;
+      c.animate([
+        { transform: "translate(0,0) rotate(0)", opacity: 1 },
+        { transform: `translate(${Math.cos(ang) * dist}px, ${Math.sin(ang) * dist + 200}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }
+      ], { duration: 1300 + Math.random() * 700, easing: "cubic-bezier(.2,.7,.3,1)" }).onfinish = () => c.remove();
+    }
+  }
+
+  makeSnow();
+  renderNames();
+</script>
+</body>
+</html>
